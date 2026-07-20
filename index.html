@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<title>Chair Strong — Daily Tracker</title>
+
+<!-- iOS home-screen app behavior -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Chair Strong">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#142027">
+
+<style>
+  :root{
+    --bg:#142027;
+    --surface:#1b2c34;
+    --surface-2:#213640;
+    --paper:#f0e9d8;
+    --ink:#ede7d8;
+    --ink-dim:#a9b6b9;
+    --ink-dark:#1b2c34;
+    --amber:#e3a23d;
+    --sage:#6fa98d;
+    --rust:#c4573a;
+    --line:rgba(237,231,216,0.12);
+    --radius:18px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:-apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+    padding-bottom:56px;
+    min-height:100vh;
+  }
+  .wrap{max-width:520px; margin:0 auto; padding:20px 18px 12px;}
+
+  .eyebrow{
+    text-transform:uppercase;
+    letter-spacing:0.14em;
+    font-size:12px;
+    font-weight:700;
+    color:var(--amber);
+  }
+  h1{
+    font-size:28px;
+    letter-spacing:0.02em;
+    margin:2px 0 0;
+    font-weight:800;
+    text-transform:uppercase;
+  }
+  .dateline{color:var(--ink-dim); font-size:14px; margin-top:2px;}
+
+  .headerRow{display:flex; align-items:center; justify-content:space-between; gap:12px;}
+  .ring{position:relative; width:64px; height:64px; flex-shrink:0;}
+  .ring svg{transform:rotate(-90deg);}
+  .ring .pct{
+    position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    font-size:13px; font-weight:800; color:var(--ink);
+  }
+
+  .card{
+    background:var(--surface);
+    border-radius:var(--radius);
+    padding:18px;
+    margin-top:16px;
+    border:1px solid var(--line);
+  }
+  .cardLabel{
+    text-transform:uppercase;
+    letter-spacing:0.12em;
+    font-size:11px;
+    font-weight:700;
+    color:var(--ink-dim);
+    margin-bottom:8px;
+  }
+
+  .todayCard{
+    background:linear-gradient(160deg, var(--surface-2), var(--surface));
+    border:1px solid var(--line);
+  }
+  .dayBadge{
+    display:inline-block;
+    font-size:12px;
+    font-weight:800;
+    letter-spacing:0.08em;
+    color:var(--amber);
+    border:1px solid var(--amber);
+    border-radius:100px;
+    padding:3px 10px;
+    text-transform:uppercase;
+  }
+  .exName{font-size:24px; font-weight:800; margin:10px 0 2px; line-height:1.15;}
+  .exSets{color:var(--ink-dim); font-size:15px; margin-bottom:16px;}
+
+  .stampBtn{
+    width:100%;
+    border:none;
+    border-radius:100px;
+    padding:16px;
+    font-size:16px;
+    font-weight:800;
+    letter-spacing:0.04em;
+    text-transform:uppercase;
+    cursor:pointer;
+    transition:transform .15s ease;
+  }
+  .stampBtn.todo{background:var(--amber); color:var(--ink-dark);}
+  .stampBtn.done{background:var(--sage); color:var(--ink-dark);}
+  .stampBtn:active{transform:scale(0.97);}
+
+  .row{display:flex; gap:10px;}
+  .field{flex:1;}
+  label.small{
+    display:block; font-size:12px; color:var(--ink-dim); margin-bottom:6px;
+    text-transform:uppercase; letter-spacing:.08em; font-weight:700;
+  }
+  input[type=number]{
+    width:100%;
+    background:var(--paper);
+    color:var(--ink-dark);
+    border:none;
+    border-radius:12px;
+    padding:12px 12px;
+    font-size:18px;
+    font-weight:700;
+    font-family:inherit;
+  }
+  input[type=number]:focus{outline:2px solid var(--amber);}
+
+  .saveBtn{
+    border:none;
+    border-radius:12px;
+    padding:12px 16px;
+    font-size:14px;
+    font-weight:800;
+    text-transform:uppercase;
+    letter-spacing:.05em;
+    background:var(--surface-2);
+    color:var(--ink);
+    border:1px solid var(--line);
+    cursor:pointer;
+    white-space:nowrap;
+  }
+  .saveBtn.primary{background:var(--sage); color:var(--ink-dark); border:none;}
+
+  .hint{font-size:12.5px; color:var(--ink-dim); margin-top:10px;}
+  .bpDue{color:var(--amber); font-weight:700;}
+
+  .sparkline{margin-top:14px; height:44px;}
+
+  /* Punch card grid */
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(7, 1fr);
+    gap:8px;
+    margin-top:12px;
+  }
+  .cell{
+    aspect-ratio:1;
+    border-radius:10px;
+    background:var(--surface-2);
+    border:1px solid var(--line);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    position:relative;
+    font-size:11px;
+    color:var(--ink-dim);
+    font-weight:700;
+  }
+  .cell.today{border:1px solid var(--amber);}
+  .cell .stamp{
+    position:absolute; inset:3px;
+    border-radius:8px;
+    background:var(--amber);
+    color:var(--ink-dark);
+    display:flex; align-items:center; justify-content:center;
+    font-size:12px; font-weight:800;
+  }
+  .weekday-row{
+    display:grid; grid-template-columns:repeat(7,1fr);
+    gap:8px; margin-top:16px;
+  }
+  .weekday-row span{
+    text-align:center; font-size:10px; color:var(--ink-dim);
+    text-transform:uppercase; letter-spacing:.06em;
+  }
+
+  .actions{display:flex; gap:10px; margin-top:18px;}
+  .exportBtn{
+    flex:1;
+    background:var(--amber);
+    color:var(--ink-dark);
+    border:none;
+    border-radius:12px;
+    padding:14px;
+    font-weight:800;
+    text-transform:uppercase;
+    letter-spacing:.05em;
+    cursor:pointer;
+  }
+  .resetBtn{
+    background:transparent;
+    color:var(--rust);
+    border:1px solid var(--rust);
+    border-radius:12px;
+    padding:14px 16px;
+    font-weight:700;
+    cursor:pointer;
+    font-size:13px;
+  }
+
+  .footer{
+    text-align:center; color:var(--ink-dim); font-size:12px; margin-top:22px; opacity:.7;
+  }
+
+  .toast{
+    position:fixed; left:50%; bottom:24px; transform:translateX(-50%) translateY(12px);
+    background:var(--surface-2); color:var(--ink); padding:10px 16px; border-radius:100px;
+    font-size:13px; font-weight:700; border:1px solid var(--line);
+    opacity:0; pointer-events:none; transition:all .25s ease;
+    z-index:50;
+  }
+  .toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <div class="headerRow">
+    <div>
+      <div class="eyebrow">28-Day Chair Program</div>
+      <h1>Chair Strong</h1>
+      <div class="dateline" id="todayLabel"></div>
+    </div>
+    <div class="ring">
+      <svg width="64" height="64" viewBox="0 0 64 64">
+        <circle cx="32" cy="32" r="27" fill="none" stroke="var(--line)" stroke-width="7"/>
+        <circle id="ringProgress" cx="32" cy="32" r="27" fill="none" stroke="var(--amber)"
+          stroke-width="7" stroke-linecap="round" stroke-dasharray="169.6" stroke-dashoffset="169.6"/>
+      </svg>
+      <div class="pct" id="ringPct">0%</div>
+    </div>
+  </div>
+
+  <!-- Today's workout -->
+  <div class="card todayCard">
+    <span class="dayBadge" id="dayBadge">Day 1</span>
+    <div class="exName" id="exName">Seated Knee Raises</div>
+    <div class="exSets" id="exSets">2 sets × 5 reps</div>
+    <button class="stampBtn todo" id="stampBtn">Mark today done</button>
+  </div>
+
+  <!-- Weight -->
+  <div class="card">
+    <div class="cardLabel">Weight — today</div>
+    <div class="row">
+      <div class="field">
+        <input type="number" inputmode="decimal" step="0.1" id="weightInput" placeholder="e.g. 172.4">
+      </div>
+      <button class="saveBtn primary" id="saveWeight">Save</button>
+    </div>
+    <div class="hint" id="weightHint">No entry yet today.</div>
+    <svg class="sparkline" id="sparkline" viewBox="0 0 280 44" preserveAspectRatio="none"></svg>
+  </div>
+
+  <!-- Blood pressure -->
+  <div class="card">
+    <div class="cardLabel">Blood pressure — weekly</div>
+    <div class="row">
+      <div class="field">
+        <label class="small">Systolic</label>
+        <input type="number" inputmode="numeric" id="sysInput" placeholder="120">
+      </div>
+      <div class="field">
+        <label class="small">Diastolic</label>
+        <input type="number" inputmode="numeric" id="diaInput" placeholder="80">
+      </div>
+    </div>
+    <div style="margin-top:10px;">
+      <button class="saveBtn primary" style="width:100%;" id="saveBp">Save reading</button>
+    </div>
+    <div class="hint" id="bpHint">No reading logged yet.</div>
+  </div>
+
+  <!-- Punch card grid -->
+  <div class="card">
+    <div class="cardLabel">Last 28 days</div>
+    <div class="weekday-row">
+      <span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span>
+    </div>
+    <div class="grid" id="grid"></div>
+  </div>
+
+  <div class="actions">
+    <button class="exportBtn" id="exportBtn">Export as text</button>
+    <button class="resetBtn" id="resetBtn">Reset</button>
+  </div>
+
+  <div class="footer">Data stays on this phone only. Nothing is uploaded anywhere.</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------------- Routine data ----------------
+   Transcribed from the 28-day chair-exercise program image.
+   A few labels on the source image were partly covered by a banner
+   graphic (days 12, 22-25, 27) — best-guess names are marked below.
+   Edit this array any time to correct or change the program. */
+const ROUTINE = [
+  {day:1,  sets:2, reps:5,  name:"Seated Knee Raises"},
+  {day:2,  sets:3, reps:4,  name:"Chair Squats"},
+  {day:3,  sets:2, reps:10, name:"Chair Squats"},
+  {day:4,  sets:2, reps:7,  name:"Seated Hip Openers"},
+  {day:5,  sets:2, reps:5,  name:"Alternating Knee Raises"},
+  {day:6,  sets:2, reps:10, name:"Chair Squats"},
+  {day:7,  sets:2, reps:7,  name:"Seated Hip Openers"},
+  {day:8,  sets:2, reps:5,  name:"Seated Knee Raises"},
+  {day:9,  sets:2, reps:4,  name:"Alternating Knee Raises"},
+  {day:10, sets:2, reps:4,  name:"Chair Squats"},
+  {day:11, sets:2, reps:5,  name:"Alternating Knee Raises"},
+  {day:12, sets:2, reps:4,  name:"Chest Cross"},                 // best guess
+  {day:13, sets:3, reps:7,  name:"Seated Hip Openers"},
+  {day:14, sets:3, reps:5,  name:"Seated Knee Raises"},
+  {day:15, sets:2, reps:5,  name:"Chair Squats"},
+  {day:16, sets:3, reps:5,  name:"Alternating Knee Raises"},
+  {day:17, sets:3, reps:5,  name:"Seated Knee Raises"},
+  {day:18, sets:2, reps:7,  name:"Seated Hip Openers"},
+  {day:19, sets:2, reps:5,  name:"Seated Knee Raises"},
+  {day:20, sets:2, reps:4,  name:"Chair Squats"},
+  {day:21, sets:2, reps:5,  name:"Alternating Knee Raises"},
+  {day:22, sets:2, reps:5,  name:"Seated Knee Raises"},          // best guess
+  {day:23, sets:2, reps:7,  name:"Seated Hip Openers"},          // best guess
+  {day:24, sets:2, reps:5,  name:"Seated Hip Openers"},          // best guess
+  {day:25, sets:2, reps:5,  name:"Seated Hip Openers"},          // best guess
+  {day:26, sets:2, reps:10, name:"Chair Squats"},
+  {day:27, sets:2, reps:7,  name:"Seated Hip Openers"},          // best guess
+  {day:28, sets:2, reps:6,  name:"Chair Squats"},
+];
+
+/* ---------------- Storage ---------------- */
+const STORE_KEY = "chairStrongData_v1";
+
+function loadData(){
+  try{
+    const raw = localStorage.getItem(STORE_KEY);
+    if(raw) return JSON.parse(raw);
+  }catch(e){}
+  return { startDate: todayStr(), logs: {} }; // logs keyed by YYYY-MM-DD -> {completed, programDay, weight, sys, dia}
+}
+function saveData(){ localStorage.setItem(STORE_KEY, JSON.stringify(data)); }
+
+let data = loadData();
+if(!data.startDate) data.startDate = todayStr();
+if(!data.logs) data.logs = {};
+
+/* ---------------- Date helpers ---------------- */
+function todayStr(d = new Date()){
+  const y = d.getFullYear(), m = String(d.getMonth()+1).padStart(2,'0'), dd = String(d.getDate()).padStart(2,'0');
+  return `${y}-${m}-${dd}`;
+}
+function daysBetween(a, b){
+  const A = new Date(a+"T00:00:00"), B = new Date(b+"T00:00:00");
+  return Math.round((B-A)/86400000);
+}
+function programDayFor(dateStr){
+  const diff = daysBetween(data.startDate, dateStr);
+  const idx = ((diff % 28) + 28) % 28;
+  return idx + 1;
+}
+function entry(dateStr){
+  if(!data.logs[dateStr]) data.logs[dateStr] = {};
+  return data.logs[dateStr];
+}
+
+/* ---------------- Render: today's workout ---------------- */
+const today = todayStr();
+document.getElementById('todayLabel').textContent = new Date().toLocaleDateString(undefined,{weekday:'long', month:'long', day:'numeric'});
+
+function currentExercise(){
+  const pd = programDayFor(today);
+  return ROUTINE.find(r=>r.day===pd) || ROUTINE[0];
+}
+
+function renderToday(){
+  const ex = currentExercise();
+  document.getElementById('dayBadge').textContent = `Day ${ex.day}`;
+  document.getElementById('exName').textContent = ex.name;
+  document.getElementById('exSets').textContent = `${ex.sets} sets × ${ex.reps} reps`;
+
+  const done = !!entry(today).completed;
+  const btn = document.getElementById('stampBtn');
+  btn.textContent = done ? "Done for today ✓" : "Mark today done";
+  btn.className = "stampBtn " + (done ? "done" : "todo");
+}
+
+document.getElementById('stampBtn').addEventListener('click', ()=>{
+  const e = entry(today);
+  e.completed = !e.completed;
+  e.programDay = currentExercise().day;
+  saveData();
+  renderToday();
+  renderGrid();
+  renderRing();
+  toast(e.completed ? "Nice — marked complete" : "Unmarked");
+});
+
+/* ---------------- Ring progress (last 28 days completion rate) ---------------- */
+function renderRing(){
+  let count = 0;
+  for(let i=0;i<28;i++){
+    const d = new Date(); d.setDate(d.getDate()-i);
+    const ds = todayStr(d);
+    if(data.logs[ds] && data.logs[ds].completed) count++;
+  }
+  const pct = Math.round((count/28)*100);
+  const circumference = 2*Math.PI*27;
+  const offset = circumference - (pct/100)*circumference;
+  document.getElementById('ringProgress').style.strokeDasharray = circumference;
+  document.getElementById('ringProgress').style.strokeDashoffset = offset;
+  document.getElementById('ringPct').textContent = pct+"%";
+}
+
+/* ---------------- Punch-card grid (last 28 days, ending today) ---------------- */
+function renderGrid(){
+  const grid = document.getElementById('grid');
+  grid.innerHTML = "";
+  const cells = [];
+  for(let i=27;i>=0;i--){
+    const d = new Date(); d.setDate(d.getDate()-i);
+    const ds = todayStr(d);
+    cells.push({ds, date:d});
+  }
+  cells.forEach(({ds,date})=>{
+    const cell = document.createElement('div');
+    cell.className = "cell" + (ds===today ? " today":"");
+    const dayNum = date.getDate();
+    const log = data.logs[ds];
+    if(log && log.completed){
+      const stamp = document.createElement('div');
+      stamp.className = "stamp";
+      stamp.textContent = dayNum;
+      cell.appendChild(stamp);
+    } else {
+      cell.textContent = dayNum;
+    }
+    grid.appendChild(cell);
+  });
+}
+
+/* ---------------- Weight ---------------- */
+function renderWeight(){
+  const e = entry(today);
+  document.getElementById('weightInput').value = e.weight ?? "";
+  document.getElementById('weightHint').textContent = e.weight
+    ? `Logged today: ${e.weight}`
+    : "No entry yet today.";
+  renderSparkline();
+}
+document.getElementById('saveWeight').addEventListener('click', ()=>{
+  const v = parseFloat(document.getElementById('weightInput').value);
+  if(isNaN(v)){ toast("Enter a weight first"); return; }
+  entry(today).weight = v;
+  saveData();
+  renderWeight();
+  toast("Weight saved");
+});
+
+function renderSparkline(){
+  const svg = document.getElementById('sparkline');
+  const pts = [];
+  for(let i=13;i>=0;i--){
+    const d = new Date(); d.setDate(d.getDate()-i);
+    const ds = todayStr(d);
+    const log = data.logs[ds];
+    if(log && typeof log.weight === 'number') pts.push(log.weight);
+  }
+  svg.innerHTML = "";
+  if(pts.length < 2){
+    return;
+  }
+  const min = Math.min(...pts), max = Math.max(...pts);
+  const range = (max-min) || 1;
+  const w = 280, h = 44, pad = 4;
+  const stepX = (w-2*pad)/(pts.length-1);
+  const coords = pts.map((v,i)=>{
+    const x = pad + i*stepX;
+    const y = h-pad - ((v-min)/range)*(h-2*pad);
+    return [x,y];
+  });
+  const pathD = coords.map((c,i)=> (i===0?"M":"L")+c[0].toFixed(1)+","+c[1].toFixed(1)).join(" ");
+  const path = document.createElementNS("http://www.w3.org/2000/svg","path");
+  path.setAttribute("d", pathD);
+  path.setAttribute("fill","none");
+  path.setAttribute("stroke","#6fa98d");
+  path.setAttribute("stroke-width","2.5");
+  path.setAttribute("stroke-linecap","round");
+  path.setAttribute("stroke-linejoin","round");
+  svg.appendChild(path);
+  const last = coords[coords.length-1];
+  const dot = document.createElementNS("http://www.w3.org/2000/svg","circle");
+  dot.setAttribute("cx", last[0]); dot.setAttribute("cy", last[1]); dot.setAttribute("r","3.5");
+  dot.setAttribute("fill","#e3a23d");
+  svg.appendChild(dot);
+}
+
+/* ---------------- Blood pressure (weekly) ---------------- */
+function lastBpEntry(){
+  const dates = Object.keys(data.logs).filter(ds=>data.logs[ds].sys).sort();
+  if(dates.length===0) return null;
+  const last = dates[dates.length-1];
+  return {date:last, ...data.logs[last]};
+}
+function renderBp(){
+  const last = lastBpEntry();
+  const hint = document.getElementById('bpHint');
+  if(!last){
+    hint.innerHTML = "No reading logged yet.";
+    return;
+  }
+  const daysSince = daysBetween(last.date, today);
+  const dueText = daysSince >= 7
+    ? `<span class="bpDue">Due — it's been ${daysSince} days</span>`
+    : `Next reading due in ${7-daysSince} day(s)`;
+  hint.innerHTML = `Last: ${last.sys}/${last.dia} on ${new Date(last.date+"T00:00:00").toLocaleDateString(undefined,{month:'short',day:'numeric'})} — ${dueText}`;
+}
+document.getElementById('saveBp').addEventListener('click', ()=>{
+  const sys = parseInt(document.getElementById('sysInput').value);
+  const dia = parseInt(document.getElementById('diaInput').value);
+  if(isNaN(sys) || isNaN(dia)){ toast("Enter both numbers"); return; }
+  const e = entry(today);
+  e.sys = sys; e.dia = dia;
+  saveData();
+  document.getElementById('sysInput').value = "";
+  document.getElementById('diaInput').value = "";
+  renderBp();
+  toast("Blood pressure saved");
+});
+
+/* ---------------- Export ---------------- */
+document.getElementById('exportBtn').addEventListener('click', ()=>{
+  const lines = [];
+  lines.push("CHAIR STRONG — EXPORTED LOG");
+  lines.push("Generated: " + new Date().toString());
+  lines.push("Program start date: " + data.startDate);
+  lines.push("");
+  lines.push("DATE        DAY   EXERCISE                  SETSxREPS   DONE   WEIGHT   BP");
+  const dates = Object.keys(data.logs).sort();
+  dates.forEach(ds=>{
+    const log = data.logs[ds];
+    const pd = log.programDay || programDayFor(ds);
+    const ex = ROUTINE.find(r=>r.day===pd) || {name:"", sets:"", reps:""};
+    const done = log.completed ? "YES" : "no";
+    const weight = (typeof log.weight === 'number') ? log.weight : "";
+    const bp = (log.sys && log.dia) ? `${log.sys}/${log.dia}` : "";
+    lines.push(
+      ds.padEnd(12) +
+      String(pd).padEnd(6) +
+      ex.name.padEnd(26) +
+      `${ex.sets}x${ex.reps}`.padEnd(12) +
+      done.padEnd(7) +
+      String(weight).padEnd(9) +
+      bp
+    );
+  });
+  const text = lines.join("\n");
+  const blob = new Blob([text], {type:"text/plain"});
+  const file = new File([blob], `chair-strong-export-${today}.txt`, {type:"text/plain"});
+
+  if(navigator.canShare && navigator.canShare({files:[file]})){
+    navigator.share({files:[file], title:"Chair Strong export"}).catch(()=>{});
+  } else {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = file.name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  }
+  toast("Export ready");
+});
+
+/* ---------------- Reset ---------------- */
+document.getElementById('resetBtn').addEventListener('click', ()=>{
+  if(confirm("Erase all logged data on this phone? This can't be undone.")){
+    localStorage.removeItem(STORE_KEY);
+    data = loadData();
+    renderAll();
+    toast("Data reset");
+  }
+});
+
+/* ---------------- Toast ---------------- */
+let toastTimer;
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove('show'), 1800);
+}
+
+/* ---------------- Init ---------------- */
+function renderAll(){
+  renderToday();
+  renderWeight();
+  renderBp();
+  renderGrid();
+  renderRing();
+}
+renderAll();
+
+/* ---------------- Service worker (offline support) ---------------- */
+if('serviceWorker' in navigator){
+  window.addEventListener('load', ()=>{
+    navigator.serviceWorker.register('sw.js').catch(()=>{});
+  });
+}
+</script>
+</body>
+</html>
