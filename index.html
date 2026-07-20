@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
-<title>Chair Strong — Daily Tracker</title>
+<title>Andrew - Get Beach Fit</title>
 
 <!-- iOS home-screen app behavior -->
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Chair Strong">
+<meta name="apple-mobile-web-app-title" content="Beach Fit"><!-- iOS truncates long home-screen titles to ~11 chars; full name shown inside the app -->
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#142027">
@@ -34,7 +34,7 @@
     background:var(--bg);
     color:var(--ink);
     font-family:-apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
-    padding-bottom:56px;
+    padding-bottom:88px;
     min-height:100vh;
   }
   .wrap{max-width:520px; margin:0 auto; padding:20px 18px 12px;}
@@ -52,8 +52,72 @@
     margin:2px 0 0;
     font-weight:800;
     text-transform:uppercase;
+    line-height:1.05;
   }
-  .dateline{color:var(--ink-dim); font-size:14px; margin-top:2px;}
+  h1 .h1sub{
+    display:block;
+    font-size:13px;
+    letter-spacing:0.1em;
+    font-weight:700;
+    color:var(--sage);
+    text-transform:uppercase;
+    margin-top:3px;
+  }
+  .dateline{color:var(--ink-dim); font-size:14px; margin-top:6px;}
+
+  /* Exercise illustration */
+  .exImage{
+    width:100%;
+    max-width:220px;
+    margin:6px auto 14px;
+    display:block;
+    background:var(--surface-2);
+    border-radius:14px;
+    border:1px solid var(--line);
+    padding:10px;
+  }
+
+  /* Tab bar */
+  .tabbar{
+    position:fixed;
+    left:0; right:0; bottom:0;
+    display:flex;
+    background:var(--surface);
+    border-top:1px solid var(--line);
+    padding:8px 10px calc(8px + env(safe-area-inset-bottom));
+    z-index:40;
+  }
+  .tabbtn{
+    flex:1;
+    background:none;
+    border:none;
+    color:var(--ink-dim);
+    font-size:11px;
+    font-weight:700;
+    text-transform:uppercase;
+    letter-spacing:.05em;
+    padding:8px 4px;
+    border-radius:12px;
+    cursor:pointer;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:4px;
+  }
+  .tabbtn.active{color:var(--amber); background:var(--surface-2);}
+  .tabbtn svg{width:20px; height:20px;}
+
+  .tabpanel{display:none;}
+  .tabpanel.active{display:block;}
+
+  .historyList{margin-top:14px; display:flex; flex-direction:column; gap:8px;}
+  .historyRow{
+    display:flex; justify-content:space-between; align-items:center;
+    background:var(--surface-2); border-radius:10px; padding:10px 12px;
+    font-size:13px; border:1px solid var(--line);
+  }
+  .historyRow .hrDate{color:var(--ink-dim);}
+  .historyRow .hrVals{font-weight:700;}
 
   .headerRow{display:flex; align-items:center; justify-content:space-between; gap:12px;}
   .ring{position:relative; width:64px; height:64px; flex-shrink:0;}
@@ -236,7 +300,7 @@
   <div class="headerRow">
     <div>
       <div class="eyebrow">28-Day Chair Program</div>
-      <h1>Chair Strong</h1>
+      <h1>Andrew<span class="h1sub">Get Beach Fit</span></h1>
       <div class="dateline" id="todayLabel"></div>
     </div>
     <div class="ring">
@@ -249,61 +313,97 @@
     </div>
   </div>
 
-  <!-- Today's workout -->
-  <div class="card todayCard">
-    <span class="dayBadge" id="dayBadge">Day 1</span>
-    <div class="exName" id="exName">Seated Knee Raises</div>
-    <div class="exSets" id="exSets">2 sets × 5 reps</div>
-    <button class="stampBtn todo" id="stampBtn">Mark today done</button>
-  </div>
+  <!-- ================= TODAY TAB ================= -->
+  <div class="tabpanel active" id="tab-today">
 
-  <!-- Weight -->
-  <div class="card">
-    <div class="cardLabel">Weight — today</div>
-    <div class="row">
-      <div class="field">
-        <input type="number" inputmode="decimal" step="0.1" id="weightInput" placeholder="e.g. 172.4">
+    <!-- Today's workout -->
+    <div class="card todayCard">
+      <span class="dayBadge" id="dayBadge">Day 1</span>
+      <div class="exName" id="exName">Seated Knee Raises</div>
+      <div class="exSets" id="exSets">2 sets × 5 reps</div>
+      <svg class="exImage" id="exImage" viewBox="0 0 160 160"></svg>
+      <button class="stampBtn todo" id="stampBtn">Mark today done</button>
+    </div>
+
+    <!-- Weight -->
+    <div class="card">
+      <div class="cardLabel">Weight — today</div>
+      <div class="row">
+        <div class="field">
+          <input type="number" inputmode="decimal" step="0.1" id="weightInput" placeholder="e.g. 172.4">
+        </div>
+        <button class="saveBtn primary" id="saveWeight">Save</button>
       </div>
-      <button class="saveBtn primary" id="saveWeight">Save</button>
+      <div class="hint" id="weightHint">No entry yet today.</div>
+      <svg class="sparkline" id="sparkline" viewBox="0 0 280 44" preserveAspectRatio="none"></svg>
     </div>
-    <div class="hint" id="weightHint">No entry yet today.</div>
-    <svg class="sparkline" id="sparkline" viewBox="0 0 280 44" preserveAspectRatio="none"></svg>
-  </div>
 
-  <!-- Blood pressure -->
-  <div class="card">
-    <div class="cardLabel">Blood pressure — weekly</div>
-    <div class="row">
-      <div class="field">
-        <label class="small">Systolic</label>
-        <input type="number" inputmode="numeric" id="sysInput" placeholder="120">
+    <!-- Punch card grid -->
+    <div class="card">
+      <div class="cardLabel">Last 28 days</div>
+      <div class="weekday-row">
+        <span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span>
       </div>
-      <div class="field">
-        <label class="small">Diastolic</label>
-        <input type="number" inputmode="numeric" id="diaInput" placeholder="80">
+      <div class="grid" id="grid"></div>
+    </div>
+
+    <div class="actions">
+      <button class="exportBtn" id="exportBtn">Export as text</button>
+      <button class="resetBtn" id="resetBtn">Reset</button>
+    </div>
+
+    <div class="footer">Data stays on this phone only. Nothing is uploaded anywhere.</div>
+  </div>
+
+  <!-- ================= VITALS TAB ================= -->
+  <div class="tabpanel" id="tab-vitals">
+
+    <div class="card">
+      <div class="cardLabel">Blood pressure & heart rate — weekly</div>
+      <div class="row">
+        <div class="field">
+          <label class="small">Systolic</label>
+          <input type="number" inputmode="numeric" id="sysInput" placeholder="120">
+        </div>
+        <div class="field">
+          <label class="small">Diastolic</label>
+          <input type="number" inputmode="numeric" id="diaInput" placeholder="80">
+        </div>
+      </div>
+      <div class="row" style="margin-top:10px;">
+        <div class="field">
+          <label class="small">Heart rate (bpm)</label>
+          <input type="number" inputmode="numeric" id="hrInput" placeholder="68">
+        </div>
+      </div>
+      <div style="margin-top:10px;">
+        <button class="saveBtn primary" style="width:100%;" id="saveBp">Save reading</button>
+      </div>
+      <div class="hint" id="bpHint">No reading logged yet.</div>
+    </div>
+
+    <div class="card">
+      <div class="cardLabel">Recent readings</div>
+      <div class="historyList" id="bpHistory">
+        <div class="hint">Nothing logged yet.</div>
       </div>
     </div>
-    <div style="margin-top:10px;">
-      <button class="saveBtn primary" style="width:100%;" id="saveBp">Save reading</button>
-    </div>
-    <div class="hint" id="bpHint">No reading logged yet.</div>
+
+    <div class="footer">Aim for one reading a week, same time of day if you can.</div>
   </div>
 
-  <!-- Punch card grid -->
-  <div class="card">
-    <div class="cardLabel">Last 28 days</div>
-    <div class="weekday-row">
-      <span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span>
-    </div>
-    <div class="grid" id="grid"></div>
+  <!-- ================= TAB BAR ================= -->
+  <div class="tabbar">
+    <button class="tabbtn active" id="navToday" data-tab="tab-today">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 20v-6M6 10V4M12 20v-9M12 7V4M18 20v-4M18 12V4"/><path d="M3 14h6M9 7h6M15 16h6"/></svg>
+      Today
+    </button>
+    <button class="tabbtn" id="navVitals" data-tab="tab-vitals">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2-7 4 14 2-7h6"/></svg>
+      Vitals
+    </button>
   </div>
 
-  <div class="actions">
-    <button class="exportBtn" id="exportBtn">Export as text</button>
-    <button class="resetBtn" id="resetBtn">Reset</button>
-  </div>
-
-  <div class="footer">Data stays on this phone only. Nothing is uploaded anywhere.</div>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -344,6 +444,67 @@ const ROUTINE = [
   {day:27, sets:2, reps:7,  name:"Seated Hip Openers"},          // best guess
   {day:28, sets:2, reps:6,  name:"Chair Squats"},
 ];
+
+/* ---------------- Exercise illustrations ----------------
+   Simple original line-art per exercise type (not the source photo),
+   drawn to match the app's own color palette. */
+const FIGURE_COLOR = "#6fa98d";
+const CHAIR_COLOR = "#e3a23d";
+const chairSvg = `<path d="M55 100 L55 145 M105 100 L105 145 M50 100 L110 100 M50 75 L50 100" stroke="${CHAIR_COLOR}" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+
+const EXERCISE_IMAGES = {
+  "Seated Knee Raises": `
+    ${chairSvg}
+    <circle cx="80" cy="45" r="10" fill="${FIGURE_COLOR}"/>
+    <path d="M80 55 L80 85" stroke="${FIGURE_COLOR}" stroke-width="6" stroke-linecap="round"/>
+    <path d="M80 60 L60 75 M80 60 L100 75" stroke="${FIGURE_COLOR}" stroke-width="5" stroke-linecap="round"/>
+    <path d="M80 85 L65 95" stroke="${FIGURE_COLOR}" stroke-width="6" stroke-linecap="round"/>
+    <path d="M80 85 L100 65" stroke="${FIGURE_COLOR}" stroke-width="6" stroke-linecap="round"/>
+    <path d="M100 65 L105 50" stroke="${FIGURE_COLOR}" stroke-width="6" stroke-linecap="round"/>
+    <path d="M108 45 l8 -6 M108 45 l-2 -9" stroke="${CHAIR_COLOR}" stroke-width="3" stroke-linecap="round" fill="none"/>
+  `,
+  "Alternating Knee Raises": `
+    ${chairSvg}
+    <circle cx="80" cy="45" r="10" fill="${FIGURE_COLOR}"/>
+    <path d="M80 55 L80 85" stroke="${FIGURE_COLOR}" stroke-width="6" stroke-linecap="round"/>
+    <path d="M80 60 L60 70 M80 60 L100 75" stroke="${FIGURE_COLOR}" stroke-width="5" stroke-linecap="round"/>
+    <path d="M80 85 L65 95" stroke="${FIGURE_COLOR}" stroke-width="6" stroke-linecap="round"/>
+    <path d="M80 85 L98 70" stroke="${FIGURE_COLOR}" stroke-width="6" stroke-linecap="round"/>
+    <path d="M35 62 a10 10 0 0 1 14 -4 M35 100 a10 10 0 0 0 14 4" stroke="${CHAIR_COLOR}" stroke-width="3" fill="none" stroke-linecap="round"/>
+  `,
+  "Chair Squats": `
+    <path d="M55 130 L55 145 M105 130 L105 145 M50 130 L110 130" stroke="${CHAIR_COLOR}" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <circle cx="80" cy="45" r="10" fill="${FIGURE_COLOR}"/>
+    <path d="M80 55 L80 95" stroke="${FIGURE_COLOR}" stroke-width="6" stroke-linecap="round"/>
+    <path d="M80 62 L62 78 M80 62 L98 78" stroke="${FIGURE_COLOR}" stroke-width="5" stroke-linecap="round"/>
+    <path d="M80 95 L62 115 L58 128" stroke="${FIGURE_COLOR}" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <path d="M80 95 L98 115 L102 128" stroke="${FIGURE_COLOR}" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <path d="M40 90 l-8 6 M40 90 l3 9" stroke="${CHAIR_COLOR}" stroke-width="3" stroke-linecap="round" fill="none"/>
+    <path d="M40 90 L40 60" stroke="${CHAIR_COLOR}" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 5" fill="none"/>
+  `,
+  "Seated Hip Openers": `
+    ${chairSvg}
+    <circle cx="80" cy="45" r="10" fill="${FIGURE_COLOR}"/>
+    <path d="M80 55 L80 85" stroke="${FIGURE_COLOR}" stroke-width="6" stroke-linecap="round"/>
+    <path d="M80 60 L60 75 M80 60 L100 75" stroke="${FIGURE_COLOR}" stroke-width="5" stroke-linecap="round"/>
+    <path d="M80 85 L64 92" stroke="${FIGURE_COLOR}" stroke-width="6" stroke-linecap="round"/>
+    <path d="M80 85 L104 100" stroke="${FIGURE_COLOR}" stroke-width="6" stroke-linecap="round"/>
+    <path d="M84 88 a20 20 0 0 1 20 8" stroke="${CHAIR_COLOR}" stroke-width="3" fill="none" stroke-linecap="round"/>
+  `,
+  "Chest Cross": `
+    ${chairSvg}
+    <circle cx="80" cy="45" r="10" fill="${FIGURE_COLOR}"/>
+    <path d="M80 55 L80 90" stroke="${FIGURE_COLOR}" stroke-width="6" stroke-linecap="round"/>
+    <path d="M80 65 L98 60 M80 70 L62 55" stroke="${FIGURE_COLOR}" stroke-width="5" stroke-linecap="round"/>
+    <path d="M80 90 L65 100 M80 90 L95 100" stroke="${FIGURE_COLOR}" stroke-width="6" stroke-linecap="round"/>
+    <path d="M55 50 a25 12 0 0 0 50 0" stroke="${CHAIR_COLOR}" stroke-width="3" fill="none" stroke-linecap="round" stroke-dasharray="3 5"/>
+  `
+};
+
+function renderExerciseImage(name){
+  const svg = document.getElementById('exImage');
+  svg.innerHTML = EXERCISE_IMAGES[name] || EXERCISE_IMAGES["Seated Knee Raises"];
+}
 
 /* ---------------- Storage ---------------- */
 const STORE_KEY = "chairStrongData_v1";
@@ -394,6 +555,7 @@ function renderToday(){
   document.getElementById('dayBadge').textContent = `Day ${ex.day}`;
   document.getElementById('exName').textContent = ex.name;
   document.getElementById('exSets').textContent = `${ex.sets} sets × ${ex.reps} reps`;
+  renderExerciseImage(ex.name);
 
   const done = !!entry(today).completed;
   const btn = document.getElementById('stampBtn');
@@ -511,7 +673,7 @@ function renderSparkline(){
   svg.appendChild(dot);
 }
 
-/* ---------------- Blood pressure (weekly) ---------------- */
+/* ---------------- Blood pressure & heart rate (weekly) ---------------- */
 function lastBpEntry(){
   const dates = Object.keys(data.logs).filter(ds=>data.logs[ds].sys).sort();
   if(dates.length===0) return null;
@@ -523,25 +685,55 @@ function renderBp(){
   const hint = document.getElementById('bpHint');
   if(!last){
     hint.innerHTML = "No reading logged yet.";
+  } else {
+    const daysSince = daysBetween(last.date, today);
+    const dueText = daysSince >= 7
+      ? `<span class="bpDue">Due — it's been ${daysSince} days</span>`
+      : `Next reading due in ${7-daysSince} day(s)`;
+    const hrText = last.hr ? `, ${last.hr} bpm` : "";
+    hint.innerHTML = `Last: ${last.sys}/${last.dia}${hrText} on ${new Date(last.date+"T00:00:00").toLocaleDateString(undefined,{month:'short',day:'numeric'})} — ${dueText}`;
+  }
+  renderBpHistory();
+}
+function renderBpHistory(){
+  const list = document.getElementById('bpHistory');
+  const dates = Object.keys(data.logs).filter(ds=>data.logs[ds].sys).sort().reverse().slice(0,10);
+  if(dates.length===0){
+    list.innerHTML = `<div class="hint">Nothing logged yet.</div>`;
     return;
   }
-  const daysSince = daysBetween(last.date, today);
-  const dueText = daysSince >= 7
-    ? `<span class="bpDue">Due — it's been ${daysSince} days</span>`
-    : `Next reading due in ${7-daysSince} day(s)`;
-  hint.innerHTML = `Last: ${last.sys}/${last.dia} on ${new Date(last.date+"T00:00:00").toLocaleDateString(undefined,{month:'short',day:'numeric'})} — ${dueText}`;
+  list.innerHTML = dates.map(ds=>{
+    const log = data.logs[ds];
+    const label = new Date(ds+"T00:00:00").toLocaleDateString(undefined,{month:'short',day:'numeric'});
+    const hrText = log.hr ? ` · ${log.hr} bpm` : "";
+    return `<div class="historyRow"><span class="hrDate">${label}</span><span class="hrVals">${log.sys}/${log.dia}${hrText}</span></div>`;
+  }).join("");
 }
 document.getElementById('saveBp').addEventListener('click', ()=>{
   const sys = parseInt(document.getElementById('sysInput').value);
   const dia = parseInt(document.getElementById('diaInput').value);
+  const hrVal = document.getElementById('hrInput').value;
+  const hr = hrVal ? parseInt(hrVal) : null;
   if(isNaN(sys) || isNaN(dia)){ toast("Enter both numbers"); return; }
   const e = entry(today);
   e.sys = sys; e.dia = dia;
+  if(hr !== null && !isNaN(hr)) e.hr = hr;
   saveData();
   document.getElementById('sysInput').value = "";
   document.getElementById('diaInput').value = "";
+  document.getElementById('hrInput').value = "";
   renderBp();
-  toast("Blood pressure saved");
+  toast("Reading saved");
+});
+
+/* ---------------- Tabs ---------------- */
+document.querySelectorAll('.tabbtn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.tabbtn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.tabpanel').forEach(p=>p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(btn.dataset.tab).classList.add('active');
+  });
 });
 
 /* ---------------- Export ---------------- */
@@ -551,7 +743,7 @@ document.getElementById('exportBtn').addEventListener('click', ()=>{
   lines.push("Generated: " + new Date().toString());
   lines.push("Program start date: " + data.startDate);
   lines.push("");
-  lines.push("DATE        DAY   EXERCISE                  SETSxREPS   DONE   WEIGHT   BP");
+  lines.push("DATE        DAY   EXERCISE                  SETSxREPS   DONE   WEIGHT   BP        HR");
   const dates = Object.keys(data.logs).sort();
   dates.forEach(ds=>{
     const log = data.logs[ds];
@@ -560,6 +752,7 @@ document.getElementById('exportBtn').addEventListener('click', ()=>{
     const done = log.completed ? "YES" : "no";
     const weight = (typeof log.weight === 'number') ? log.weight : "";
     const bp = (log.sys && log.dia) ? `${log.sys}/${log.dia}` : "";
+    const hr = log.hr || "";
     lines.push(
       ds.padEnd(12) +
       String(pd).padEnd(6) +
@@ -567,7 +760,8 @@ document.getElementById('exportBtn').addEventListener('click', ()=>{
       `${ex.sets}x${ex.reps}`.padEnd(12) +
       done.padEnd(7) +
       String(weight).padEnd(9) +
-      bp
+      bp.padEnd(10) +
+      String(hr)
     );
   });
   const text = lines.join("\n");

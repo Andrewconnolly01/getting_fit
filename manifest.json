@@ -1,6 +1,6 @@
 {
-  "name": "Chair Strong — Daily Tracker",
-  "short_name": "Chair Strong",
+  "name": "Andrew - Get Beach Fit",
+  "short_name": "Beach Fit",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

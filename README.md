@@ -1,9 +1,9 @@
-# Chair Strong — Daily Tracker
+# Andrew - Get Beach Fit
 
 A personal, no-App-Store iPhone app for tracking your 28-day chair exercise
-program, daily weight, and weekly blood pressure. All data stays on your
-phone (in Safari's local storage) — nothing is sent anywhere, and there's
-no account or server.
+program, daily weight, and weekly blood pressure & heart rate. All data
+stays on your phone (in Safari's local storage) — nothing is sent
+anywhere, and there's no account or server.
 
 It works by hosting a small website on GitHub Pages (free) and then adding
 that website to your iPhone Home Screen, where it behaves like a normal
@@ -48,28 +48,34 @@ That URL is now your app, live on the web, for free.
 3. Scroll down and tap **Add to Home Screen**.
 4. Tap **Add** in the top right.
 
-You'll now have a "Chair Strong" icon on your Home Screen. Tapping it opens
+You'll now have a "Beach Fit" icon on your Home Screen. Tapping it opens
 the app full-screen, like any other app — no Safari address bar, no App
 Store involved.
 
 ## 4. Using the app
 
+The app has two tabs at the bottom: **Today** and **Vitals**.
+
+**Today tab:**
 - **Today's workout** — shows the exercise for wherever you are in the
-  28-day cycle (it loops automatically after day 28). Tap **Mark today
-  done** to log it.
+  28-day cycle (it loops automatically after day 28), with a simple
+  illustration of the movement. Tap **Mark today done** to log it.
 - **Weight** — enter today's number and tap Save. A small trend line shows
   your last two weeks.
-- **Blood pressure** — log systolic/diastolic whenever you take a reading.
-  The app tells you when it's been 7+ days since your last one, as a
-  reminder to do it weekly.
 - **Last 28 days** — a punch-card style grid stamps each day you completed
   your workout, so you can see your streak at a glance.
 - **Export as text** — generates a plain `.txt` file with every logged
-  date, program day, exercise, completion status, weight, and blood
-  pressure reading. On iPhone this opens the Share Sheet so you can save
-  it to Files, AirDrop it, email it, etc.
+  date, program day, exercise, completion status, weight, blood pressure,
+  and heart rate. On iPhone this opens the Share Sheet so you can save it
+  to Files, AirDrop it, email it, etc.
 - **Reset** — wipes all locally stored data from this phone. There is no
   undo, so only use this if you really want to start over.
+
+**Vitals tab:**
+- Log **systolic**, **diastolic**, and **heart rate** whenever you take a
+  reading. The app tells you when it's been 7+ days since your last blood
+  pressure reading, as a reminder to do it weekly.
+- A **recent readings** list shows your last 10 entries.
 
 ## 5. Editing the exercise program
 
